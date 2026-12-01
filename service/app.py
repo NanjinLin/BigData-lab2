@@ -14,6 +14,8 @@ from .classification import ClassificationError, ClassificationService
 from .preferences import PreferenceError, PreferenceService
 from .agent import DataGovernanceAgent
 from .chat import ChatService
+from .graph_agent import GraphService
+from .movie_graph import GraphError
 from .model import ModelError, ResponsesClient, normalize_base_url
 from .tasks import TaskError, TaskService
 
@@ -27,6 +29,7 @@ def create_server(project: Path = ROOT, host: str = "127.0.0.1", port: int = 876
     service = TaskService(project, runner=runner, agent=agent)
     classifiers = ClassificationService(service)
     preferences = PreferenceService(service)
+    graph = GraphService(service)
     settings_lock = threading.RLock()
     model_client = getattr(service.agent, "model", None)
     chat = ChatService(project, service, lambda: model_client, classifiers=classifiers, preferences=preferences)
@@ -105,6 +108,12 @@ def create_server(project: Path = ROOT, host: str = "127.0.0.1", port: int = 876
                     if len(parts) == 4 and parts[3] == "samples":
                         self._json(200, service.samples(task_id))
                         return
+                    if len(parts) == 5 and parts[3:] == ["graph", "status"]:
+                        self._json(200, graph.status(task_id))
+                        return
+                    if len(parts) == 6 and parts[3:5] == ["graph", "results"]:
+                        self._json(200, graph.result(task_id, parts[5]), "graph-result.json")
+                        return
                     if len(parts) == 5 and parts[3] == "classification":
                         if parts[4] == "status":
                             self._json(200, classifiers.status(task_id))
@@ -130,6 +139,9 @@ def create_server(project: Path = ROOT, host: str = "127.0.0.1", port: int = 876
                                    "statistics.json" if "download=1" in urlsplit(self.path).query else False)
                         return
                 files = {"/": ("index.html", "text/html; charset=utf-8"),
+                         "/graph": ("graph.html", "text/html; charset=utf-8"),
+                         "/graph.js": ("graph.js", "text/javascript; charset=utf-8"),
+                         "/graph.css": ("graph.css", "text/css; charset=utf-8"),
                          "/preferences.js": ("preferences.js", "text/javascript; charset=utf-8"),
                          "/preferences.css": ("preferences.css", "text/css; charset=utf-8"),
                          "/markdown-it.min.js": ("vendor/markdown-it.min.js", "text/javascript; charset=utf-8"),
@@ -154,6 +166,8 @@ def create_server(project: Path = ROOT, host: str = "127.0.0.1", port: int = 876
                 raise TaskError("页面或接口不存在。", 404)
             except TaskError as error:
                 self._json(error.code, {"error": str(error)})
+            except GraphError as error:
+                self._json(422, {"state": error.state, "error": str(error)})
             except (ClassificationError, PreferenceError) as error:
                 self._json(422, {"error": str(error)})
 
@@ -171,6 +185,19 @@ def create_server(project: Path = ROOT, host: str = "127.0.0.1", port: int = 876
                     self._json(201, chat.create())
                     return
                 parts = route.strip("/").split("/")
+                if len(parts) == 5 and parts[:2] == ["api", "tasks"] and parts[3] == "graph":
+                    if parts[4] == "build":
+                        if body:
+                            raise TaskError("图谱构建不接受额外参数。")
+                        self._json(202, graph.start(parts[2]))
+                        return
+                    if parts[4] in ("ask", "tools"):
+                        allowed = {"question", "previous", "algorithm", "parameters"}
+                        if set(body) - allowed or parts[4] == "tools" and not body.get("algorithm"):
+                            raise TaskError("请提供问题；独立工具调用还需要算法名称。")
+                        self._json(200, graph.ask(parts[2], body.get("question"), body.get("previous"),
+                                                  body.get("algorithm"), body.get("parameters")))
+                        return
                 if len(parts) == 5 and parts[:2] == ["api", "tasks"] and parts[3] == "preferences":
                     if parts[4] == "train":
                         self._json(202, preferences.start(parts[2], body))
@@ -211,6 +238,8 @@ def create_server(project: Path = ROOT, host: str = "127.0.0.1", port: int = 876
                 raise TaskError("接口不存在。", 404)
             except TaskError as error:
                 self._json(error.code, {"error": str(error)})
+            except GraphError as error:
+                self._json(422, {"state": error.state, "error": str(error)})
             except (ClassificationError, PreferenceError) as error:
                 self._json(422, {"error": str(error)})
 

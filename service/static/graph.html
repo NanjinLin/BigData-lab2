@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f0f5f1">
+  <title>知识图谱工作台 · MovieLens</title>
+  <link rel="stylesheet" href="/graph.css">
+  <script src="/graph.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-wrap">
+      <a href="/" class="brand"><span aria-hidden="true">M</span>MovieLens</a>
+      <div class="controls">
+        <label for="dataset">清洗任务</label>
+        <select id="dataset"><option>正在查找已完成任务…</option></select>
+        <a href="/" class="back">返回数据 Agent</a>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="overview" aria-labelledby="page-title">
+      <div class="intro">
+        <h1 id="page-title">知识图谱工作台</h1>
+        <p>用同一版训练期电影图谱对照推荐、社区发现与链接分析。</p>
+      </div>
+      <section class="snapshot" aria-label="知识图谱状态">
+        <div class="snapshot-head">
+          <div><span id="graph-state" class="status" role="status">读取图谱…</span><p id="graph-version" class="mono"></p></div>
+          <button id="build" class="secondary" type="button" disabled>构建与评价</button>
+        </div>
+        <p id="graph-reason" class="message" hidden></p>
+        <div id="stats" class="stats"></div>
+        <details id="provenance" hidden>
+          <summary>查看覆盖、校验和数据来源</summary>
+          <div id="provenance-body"></div>
+        </details>
+      </section>
+    </section>
+
+    <section class="workbench" aria-labelledby="ask-title">
+      <aside class="task-panel" aria-label="任务状态">
+        <h2>分析任务</h2>
+        <div id="task-states"></div>
+        <button type="button" class="suggest" data-question="浏览知识图谱中用户2216的训练评分关系，返回8部电影">浏览训练评分关系 <span aria-hidden="true">↗</span></button>
+      </aside>
+      <div class="conversation">
+        <div class="conversation-head">
+          <h2 id="ask-title">向图谱提问</h2>
+          <button id="reset" type="button" class="secondary" disabled>新问题</button>
+        </div>
+        <form id="ask">
+          <label class="sr-only" for="question">输入图谱问题</label>
+          <textarea id="question" rows="2" maxlength="1000" placeholder="例如，为用户2216推荐8部电影，排除恐怖片" required></textarea>
+          <div class="form-actions">
+            <span id="context">可指定算法、目标、数量和排除条件。</span>
+            <button id="submit" type="submit" disabled>运行分析</button>
+          </div>
+        </form>
+        <div id="answers" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
