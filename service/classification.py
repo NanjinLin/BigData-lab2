@@ -272,9 +272,22 @@ def training_report(directory: Path, report: dict) -> dict:
 
 def _save_json(path: Path, data: dict):
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
-    tmp.replace(path)
+    import time
+    import uuid
+    tmp = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
+        for attempt in range(6):
+            try:
+                tmp.replace(path)
+                break
+            except PermissionError as error:
+                # Windows readers can briefly deny replacement while polling JSON.
+                if getattr(error, "winerror", None) not in (5, 32) or attempt == 5:
+                    raise
+                time.sleep(0.01 * (attempt + 1))
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def train(directory: Path, report: dict, *, notify=None) -> dict:
