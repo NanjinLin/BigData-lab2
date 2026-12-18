@@ -1,8 +1,8 @@
 {
-  "task_id": "20260930T112146Z-b0d51382",
+  "task_id": "20261218T045048Z-5ef3cc91",
   "status": "completed",
-  "started_at": "2026-09-30T11:21:52Z",
-  "completed_at": "2026-09-30T11:32:23Z",
+  "started_at": "2026-12-18T04:50:48Z",
+  "completed_at": "2026-12-18T04:55:15Z",
   "raw_data_version": "raw-ml1m-r1b3c4690-uC0397B2E-mE256099E",
   "rule_version": "quality-clean-v1.0.0",
   "rule_sha256": "59915ec6317ca500e2a44f845fe6245b6659d10d5f530460ea1ce14c5d73ddb3",
@@ -240,7 +240,7 @@
   },
   "cleaning": {
     "kind": "clean_report",
-    "task_id": "20260930T112146Z-b0d51382",
+    "task_id": "20261218T045048Z-5ef3cc91",
     "raw_data_version": "raw-ml1m-r1b3c4690-uC0397B2E-mE256099E",
     "rule_version": "quality-clean-v1.0.0",
     "processing_policy": {
@@ -866,28 +866,28 @@
   },
   "jobs": {
     "score_before": {
-      "job_id": "job_1790765486780_0005",
-      "hdfs_output": "/user/awencat/ml1m/tasks/20260930T112146Z-b0d51382/score_before"
+      "job_id": "job_1797569327878_0001",
+      "hdfs_output": "/user/awencat/ml1m/tasks/20261218T045048Z-5ef3cc91/score_before"
     },
     "clean": {
-      "job_id": "job_1790765486780_0006",
-      "hdfs_output": "/user/awencat/ml1m/tasks/20260930T112146Z-b0d51382/process"
+      "job_id": "job_1797569327878_0002",
+      "hdfs_output": "/user/awencat/ml1m/tasks/20261218T045048Z-5ef3cc91/process"
     },
     "export_clean": {
-      "job_id": "job_1790765486780_0007",
-      "hdfs_output": "/user/awencat/ml1m/tasks/20260930T112146Z-b0d51382/cleaned"
+      "job_id": "job_1797569327878_0003",
+      "hdfs_output": "/user/awencat/ml1m/tasks/20261218T045048Z-5ef3cc91/cleaned"
     },
     "score_after": {
-      "job_id": "job_1790765486780_0008",
-      "hdfs_output": "/user/awencat/ml1m/tasks/20260930T112146Z-b0d51382/score_after"
+      "job_id": "job_1797569327878_0004",
+      "hdfs_output": "/user/awencat/ml1m/tasks/20261218T045048Z-5ef3cc91/score_after"
     }
   },
   "hdfs_paths": {
-    "raw": "/user/awencat/ml1m/tasks/20260930T112146Z-b0d51382/raw",
-    "cleaned": "/user/awencat/ml1m/tasks/20260930T112146Z-b0d51382/cleaned",
-    "audit_and_process": "/user/awencat/ml1m/tasks/20260930T112146Z-b0d51382/process",
-    "score_before": "/user/awencat/ml1m/tasks/20260930T112146Z-b0d51382/score_before",
-    "score_after": "/user/awencat/ml1m/tasks/20260930T112146Z-b0d51382/score_after"
+    "raw": "/user/awencat/ml1m/tasks/20261218T045048Z-5ef3cc91/raw",
+    "cleaned": "/user/awencat/ml1m/tasks/20261218T045048Z-5ef3cc91/cleaned",
+    "audit_and_process": "/user/awencat/ml1m/tasks/20261218T045048Z-5ef3cc91/process",
+    "score_before": "/user/awencat/ml1m/tasks/20261218T045048Z-5ef3cc91/score_before",
+    "score_after": "/user/awencat/ml1m/tasks/20261218T045048Z-5ef3cc91/score_after"
   },
-  "local_clean_file": "/mnt/d/aaaeee/ziliao/大数据/文本2/小组/项目源码/runs/20260930T112146Z-b0d51382/cleaned.tsv"
+  "local_clean_file": "/mnt/d/aaaeee/ziliao/大数据/文本2/BigData-lab2/runs/20261218T045048Z-5ef3cc91/cleaned.tsv"
 }

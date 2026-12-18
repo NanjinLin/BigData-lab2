@@ -30,6 +30,18 @@ def create_server(project: Path = ROOT, host: str = "127.0.0.1", port: int = 876
     settings_lock = threading.RLock()
     model_client = getattr(service.agent, "model", None)
     chat = ChatService(project, service, lambda: model_client, classifiers=classifiers, preferences=preferences)
+    experiments = None
+
+    def experiment_service():
+        nonlocal experiments
+        with service.lock:
+            if experiments is None:
+                try:
+                    from .harness.experiments import Experiments
+                except ImportError as exc:
+                    raise TaskError("请先安装 requirements-iteration4.txt 中的依赖。", 503) from exc
+                experiments = Experiments(service)
+            return experiments
 
     def model_settings() -> dict:
         with settings_lock:
@@ -96,6 +108,16 @@ def create_server(project: Path = ROOT, host: str = "127.0.0.1", port: int = 876
                     return
                 if len(parts) >= 3 and parts[:2] == ["api", "tasks"]:
                     task_id = parts[2]
+                    if len(parts) == 4 and parts[3] == "experiments":
+                        self._json(200, experiment_service().list_runs(task_id))
+                        return
+                    if len(parts) == 6 and parts[3] == "experiments" and parts[5] == "charts":
+                        self._json(200, experiment_service().charts(task_id, parts[4]))
+                        return
+                    if len(parts) == 5 and parts[3] == "experiments":
+                        self._json(200, experiment_service().get(task_id, parts[4]),
+                                   "experiment.json" if "download=1" in urlsplit(self.path).query else False)
+                        return
                     if len(parts) == 3:
                         self._json(200, service.status(task_id))
                         return
@@ -130,6 +152,10 @@ def create_server(project: Path = ROOT, host: str = "127.0.0.1", port: int = 876
                                    "statistics.json" if "download=1" in urlsplit(self.path).query else False)
                         return
                 files = {"/": ("index.html", "text/html; charset=utf-8"),
+                         "/experiments.js": ("experiments.js", "text/javascript; charset=utf-8"),
+                         "/experiment-views.js": ("experiment-views.js", "text/javascript; charset=utf-8"),
+                         "/experiment-charts.js": ("experiment-charts.js", "text/javascript; charset=utf-8"),
+                         "/experiments.css": ("experiments.css", "text/css; charset=utf-8"),
                          "/preferences.js": ("preferences.js", "text/javascript; charset=utf-8"),
                          "/preferences.css": ("preferences.css", "text/css; charset=utf-8"),
                          "/markdown-it.min.js": ("vendor/markdown-it.min.js", "text/javascript; charset=utf-8"),
@@ -171,6 +197,22 @@ def create_server(project: Path = ROOT, host: str = "127.0.0.1", port: int = 876
                     self._json(201, chat.create())
                     return
                 parts = route.strip("/").split("/")
+                if (len(parts) == 6 and parts[:2] == ["api", "tasks"]
+                        and parts[3] == "experiments" and parts[5] == "report"):
+                    if self.headers.get_content_type() != "application/json" or not isinstance(body.get("pairs"), dict):
+                        raise TaskError("请从四项总览选择要核验的实验记录。", 400)
+                    service4 = experiment_service()
+                    from .harness.report import export_pdf
+                    pdf = export_pdf(service4, parts[2], parts[4], body["pairs"])
+                    self._send(200, pdf, "application/pdf", "MovieLens-PTC.pdf")
+                    return
+                if len(parts) == 4 and parts[:2] == ["api", "tasks"] and parts[3] == "experiments":
+                    if self.headers.get_content_type() != "application/json":
+                        raise TaskError("需要 application/json 请求。", 415)
+                    with settings_lock:
+                        client = model_client
+                    self._json(202, experiment_service().start(parts[2], body, client))
+                    return
                 if len(parts) == 5 and parts[:2] == ["api", "tasks"] and parts[3] == "preferences":
                     if parts[4] == "train":
                         self._json(202, preferences.start(parts[2], body))

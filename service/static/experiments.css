@@ -1,0 +1,101 @@
+/* Shared dialog, buttons and data tables follow the main chart explorer. */
+#exp-dialog {
+  --rule: 1px solid #e4ebf3;
+  --gutter: 28px;
+  width: min(1060px, 96vw);
+  font-size: 13px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+#exp-dialog .charts-header { padding: 20px var(--gutter) 14px; align-items: center; }
+.exp-actions, .exp-line { display: flex; align-items: center; gap: 12px; }
+.exp-line { justify-content: space-between; margin-top: 14px; }
+.exp-actions button, .exp-line button { white-space: nowrap; }
+#exp-tabs { display: flex; gap: 22px; padding: 0 var(--gutter); overflow-x: auto; }
+#exp-tabs button {
+  background: transparent;
+  color: #627996;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 8px 2px 10px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+}
+#exp-tabs button[aria-pressed="true"] { color: #245b9e; border-color: currentColor; }
+#exp-dialog label { display: grid; gap: 5px; font-size: 12px; color: #546981; font-weight: 600; min-width: 0; }
+#exp-dialog select, #exp-dialog textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #d6e0ec;
+  border-radius: 9px;
+  padding: 9px;
+  color: #203651;
+  background: white;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.65;
+}
+#exp-dialog textarea { resize: vertical; }
+#exp-dialog :is(select,textarea):focus { outline: 2px solid #acc9ee; outline-offset: 1px; }
+.exp-toolbar, .exp-fields { display: grid; align-items: end; gap: 14px; grid-template-columns: 1fr 1fr; }
+.exp-toolbar {
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.3fr) auto;
+  padding: 14px var(--gutter);
+  border-bottom: var(--rule);
+  background: #f7f9fc;
+}
+#exp-download { color: #315d8a; background: white; text-decoration: none; text-align: center; }
+.exp-fields { margin-bottom: 12px; }
+#exp-form { padding: 16px var(--gutter); border-bottom: var(--rule); }
+.exp-body { padding: 0 var(--gutter) 24px; min-height: 90px; }
+#exp-status, #exp-hint, .exp-note { color: #657b96; overflow-wrap: anywhere; font-size: 12px; }
+#exp-status { margin: 16px 0; }
+.exp-warn { color: #9a5226; background: #fff6eb; padding: 9px 12px; border-radius: 9px; overflow-wrap: anywhere; }
+#exp-output h3 { font-size: 14px; color: #294b75; margin: 14px 0; }
+#exp-output .exp-picker { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+#exp-output .exp-picker select { width: auto; padding: 6px 10px; }
+.exp-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(0,1fr)); gap: 12px; margin: 12px 0; }
+.exp-stats div { border: var(--rule); border-radius: 12px; padding: 12px 18px; color: #294b75; background: #f8fafd; }
+.exp-stats small { display: block; font-size: 12px; }
+.exp-stats strong { display: block; font-weight: 650; font-size: 23px; line-height: 1.4; }
+.exp-stats .saving { color: #167362; background: #eef8f5; border-color: #d6ebe6; }
+.exp-stats .increase { color: #915921; background: #fffaef; border-color: #f2e8d1; }
+.exp-chart { margin: 14px 0; border: var(--rule); border-radius: 12px; padding: 8px 10px 3px; }
+.exp-scroll { overflow-x: auto; }
+.exp-scroll svg { display: block; width: 100%; min-width: 690px; }
+.exp-chart button { display: block; margin: 0 0 0 auto; padding: 4px 8px 6px; }
+#exp-output .detail-table-wrap { margin: 10px 0 18px; }
+#exp-output table { font-size: 12px; }
+#exp-output th { color: #5c728d; font-weight: 600; }
+#exp-output tr:hover td { background: #f6f9fd; }
+#exp-output details { border-top: var(--rule); padding: 10px 0; }
+#exp-output summary { cursor: pointer; font-weight: 600; color: #345779; }
+#exp-output pre { padding: 12px; background: #f5f8fc; color: #304967; border-radius: 9px; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.65 Consolas,monospace; }
+.exp-answer { white-space: pre-wrap; overflow-wrap: anywhere; color: #405875; }
+.exp-traces { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(340px,100%),1fr)); gap: 20px; }
+.exp-traces section { min-width: 0; }
+.exp-traces ol { list-style: none; margin: 0; padding: 0 6px; }
+.exp-event { position: relative; padding: 0 0 16px 20px; border-left: 2px solid #e4ebf3; overflow-wrap: anywhere; }
+.exp-event::before { content: ""; width: 10px; height: 10px; border-radius: 50%; position: absolute; top: 5px; left: -6px; background: #91a7bd; }
+.exp-event.model::before { background: #3269ad; }
+.exp-event.business::before { background: #168577; }
+.exp-event.program::before { background: #b47023; }
+.exp-event small { display: block; color: #7589a1; }
+.exp-event p { margin: 2px 0; }
+#exp-output .exp-event details { border: 0; padding: 0; }
+@media (max-width: 720px) {
+  #exp-dialog { --gutter: 15px; width: 96vw; max-height: 95dvh; }
+  #exp-dialog .charts-header h2 { font-size: 17px; }
+  .exp-actions, #exp-tabs { gap: 8px; }
+  #exp-tabs { justify-content: space-between; }
+  #exp-tabs button { font-size: 12px; }
+  .exp-toolbar { grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+  .exp-toolbar label:first-child { grid-column: 1/-1; }
+  .exp-stats { gap: 6px; }
+  .exp-stats div { padding: 9px 7px; }
+  .exp-stats small { font-size: 11px; display: block; min-height: 1.65em; }
+  .exp-stats strong { font-size: clamp(14px,4.2vw,19px); overflow-wrap: anywhere; }
+  .exp-chart { padding-inline: 4px; }
+  .exp-chart::after { content: "左右滑动查看图表"; color: #728398; font-size: 11px; display: block; margin: -24px 0 6px 8px; width: fit-content; }
+}

@@ -32,6 +32,7 @@ class ReadinessTests(unittest.TestCase):
         self.assertEqual(len(messages), 3)
         self.assertIn("ready", messages[-1])
         for call in probe.call_args_list:
+            self.assertEqual(call.kwargs["env"]["LC_ALL"], "C.UTF-8")
             self.assertNotIn("leave", call.args[0])
             self.assertNotIn("forceExit", call.args[0])
 

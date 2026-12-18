@@ -91,5 +91,6 @@
     const small=rows.filter(row=>row.rating_count<30||row.user_count<30);
     return {svg,headers:["电影","ID","评分次数","平均分","参与人数"],rows:rows.map(row=>[movieLabel(row),row.key,count(row.rating_count),row.mean_rating.toFixed(3),count(row.user_count)]),summary:`${count(rows.length)} 部电影 · 共 ${count(data.rows.length)} 部有评分电影`,warnings:small.length?[`当前展示的 ${count(small.length)} 部电影不足 30 次评分或 30 位用户，小样本均分需谨慎解读；该门槛不是显著性检验。`]:[],notes:["每个点代表一部电影，悬停可查看电影名、评分次数和人数。图中包含所有满足当前门槛的电影，未截取前 50 名。","灰色点不足 30 次评分，仅作小样本提示；评分次数与平均分的关系不代表因果，未预设线性拟合。"]};
   }
-  globalThis.MovieLensCharts={quality,genre,distribution,scatter};
+  globalThis.MovieLensCharts={quality,genre,distribution,scatter,
+    drawing:{svgNode,root,label,line,title,colors,genres,valid}};
 })();

@@ -16,7 +16,8 @@ def wait_for_hdfs(hdfs: str, timeout: float = 120, *,
         raise ValueError("HDFS readiness timeout must be between 1 and 1800 seconds")
     deadline = time.monotonic() + timeout
     detail = "HDFS has not responded"
-    env = {**os.environ, "LC_ALL": "C"}
+    # Keep dfsadmin's English messages without breaking Java's non-ASCII cwd in WSL.
+    env = {**os.environ, "LC_ALL": "C.UTF-8"}
     while time.monotonic() < deadline:
         ready = True
         for args, pattern in [

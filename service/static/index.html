@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="/charts.css">
   <link rel="stylesheet" href="/classification.css">
   <link rel="stylesheet" href="/preferences.css">
+  <link rel="stylesheet" href="/experiments.css">
 </head>
 <body>
   <div class="app-shell">
@@ -30,6 +31,7 @@
         </div>
         <div class="nav-title"><span>机器学习分析</span></div>
         <div class="nav-list"><button id="classification-open" class="nav-item" type="button"><span class="item-icon" aria-hidden="true">◈</span><span class="item-label">评分分类 · 两算法对照</span></button><button id="preferences-open" class="nav-item" type="button"><span class="item-icon" aria-hidden="true">⠿</span><span class="item-label">用户聚类 · 降维对照</span></button></div>
+        <button id="exp-open" class="nav-item" type="button"><span class="item-icon" aria-hidden="true">⇄</span><span class="item-label">对照实验 · 标准与 PTC</span></button>
         <div class="nav-title"><span>对话</span><button id="refresh-chats" class="icon-button subtle" type="button" title="刷新对话">↻</button></div>
         <div id="chat-list" class="nav-list" aria-label="历史对话"></div>
         <div class="nav-title task-title"><span>处理任务</span><button id="refresh-tasks" class="icon-button subtle" type="button" title="刷新任务">↻</button></div>
@@ -115,6 +117,45 @@
     <form id="preferences-query" class="pref-query" hidden><label for="preferences-users">查询用户（逗号分隔，最多 200 人）</label><div class="pref-toolbar"><input id="preferences-users" placeholder="例如 1, 2, 2216" required><select id="preferences-algorithm" aria-label="查询算法"><option value="kmeans">K-Means</option><option value="dbscan">DBSCAN</option><option value="pca">PCA</option><option value="truncated_svd">截断 SVD</option></select><button class="secondary-button" type="submit">查看用户结果</button></div></form>
     <div id="preferences-user-results"></div>
   </dialog>
+  <dialog id="exp-dialog" class="charts-dialog" aria-labelledby="exp-title">
+    <header class="charts-sticky">
+      <div class="charts-header">
+        <div><p class="eyebrow">MOVIELENS · HARNESS</p><h2 id="exp-title">工具调用对照实验</h2></div>
+        <div class="exp-actions">
+          <button type="button" id="exp-new" class="primary-button" aria-controls="exp-form" aria-expanded="false">＋ 新建实验</button>
+          <button class="icon-button" type="button" aria-label="关闭对照实验" id="exp-close">×</button>
+        </div>
+      </div>
+      <nav id="exp-tabs" aria-label="实验视图" hidden>
+        <button type="button" data-view="usage" aria-pressed="true">本次对照</button>
+        <button type="button" data-view="analysis">算法结果</button>
+        <button type="button" data-view="trace">执行轨迹</button>
+        <button type="button" data-view="overview">四项总览</button>
+      </nav>
+    </header>
+    <div class="exp-toolbar">
+      <label>清洗任务<select id="exp-data" required></select></label>
+      <label>实验记录<select id="exp-history"></select></label>
+      <a id="exp-download" class="secondary-button" hidden>下载 JSON</a>
+    </div>
+    <form id="exp-form" hidden>
+      <div class="exp-fields">
+        <label>分析任务<select id="exp-task">
+          <option value="2.1">2.1 · PCA 单类</option><option value="2.2">2.2 · PCA 十类</option>
+          <option value="3.1">3.1 · K-means 单类</option><option value="3.2">3.2 · K-means 十类</option>
+        </select></label>
+        <label>调用模式<select id="exp-mode">
+          <option value="both">两种模式对照</option><option value="standard">仅标准模式</option><option value="ptc">仅 PTC</option>
+        </select></label>
+      </div>
+      <label>任务提示词<textarea id="exp-prompt" maxlength="4000" rows="3" required></textarea></label>
+      <div class="exp-line"><span id="exp-hint"></span><button type="submit" id="exp-start" class="primary-button" disabled>开始实验</button></div>
+    </form>
+    <section class="exp-body">
+      <p role="status" id="exp-status"></p>
+      <div id="exp-output"></div>
+    </section>
+  </dialog>
   <script src="/markdown-it.min.js" defer></script>
   <script src="/markdown.js" defer></script>
   <script src="/workflow.js" defer></script>
@@ -123,5 +164,8 @@
   <script src="/app.js" defer></script>
   <script src="/classification.js" defer></script>
   <script src="/preferences.js" defer></script>
+  <script src="/experiment-charts.js" defer></script>
+  <script src="/experiment-views.js" defer></script>
+  <script src="/experiments.js" defer></script>
 </body>
 </html>
